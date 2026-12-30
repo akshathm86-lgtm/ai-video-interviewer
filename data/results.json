@@ -1,0 +1,52 @@
+[
+  {
+    "question": "Explain what RAG is and when you would use it instead of fine-tuning.",
+    "answer": "hi",
+    "score": {
+      "Technical Accuracy": 0,
+      "Clarity": 0,
+      "Structure": 0,
+      "Depth": 0
+    }
+  },
+  {
+    "question": "What is an AI agent, and how is it different from a plain LLM call?",
+    "answer": "hi",
+    "score": {
+      "Technical Accuracy": 0,
+      "Clarity": 1,
+      "Structure": 0,
+      "Depth": 0
+    }
+  },
+  {
+    "question": "Walk me through how you would build a simple chatbot using an LLM.",
+    "answer": "hi",
+    "score": {
+      "Technical Accuracy": 0,
+      "Clarity": 1,
+      "Structure": 0,
+      "Depth": 0
+    }
+  },
+  {
+    "question": "What is a vector database, and why is it used in RAG?",
+    "answer": "hi",
+    "score": {
+      "Technical Accuracy": 0,
+      "Clarity": 0,
+      "Structure": 0,
+      "Depth": 0
+    }
+  },
+  {
+    "question": "Tell me about a project you built with AI and what went wrong in it.",
+    "answer": "hi",
+    "score": {
+      "Technical Accuracy": 0,
+      "Clarity": 0,
+      "Structure": 0,
+      "Depth": 0
+    }
+  }
+]

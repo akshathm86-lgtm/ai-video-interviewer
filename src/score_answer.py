@@ -15,3 +15,6 @@ for i, q in enumerate(QUESTIONS, 1):
 print("\n=== SUMMARY ===") 
 for i, r in enumerate(results, 1): 
     print(f"Q{i}: {r['score']}") 
+with open("data/results.json", "w") as f: 
+    json.dump(results, f, indent=2) 
+print("Saved to data/results.json") 
