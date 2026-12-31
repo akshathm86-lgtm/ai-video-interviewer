@@ -10,6 +10,7 @@ Requires GROQ_API_KEY in the environment.
 
 import json
 import os
+import urllib.request
 from pathlib import Path
 
 import streamlit as st
@@ -31,18 +32,31 @@ MODEL = "openai/gpt-oss-120b"
 RESULTS_PATH = Path("data/results.json")
 
 
+POLLINATIONS_URL = "https://text.pollinations.ai/openai"
+
+
 @st.cache_resource
-def get_client() -> Groq:
+def get_client():
+    """Groq client if GROQ_API_KEY is set, else None (use Pollinations)."""
     api_key = os.environ.get("GROQ_API_KEY")
     if not api_key:
-        st.error("GROQ_API_KEY is not set. Export it and restart Streamlit.")
-        st.stop()
+        return None
     return Groq(api_key=api_key)
 
 
-def score_answer(question: str, answer: str) -> dict:
-    """Same scoring call as score_answer.py."""
-    resp = get_client().chat.completions.create(
+def _parse_json(text: str) -> dict:
+    """Parse JSON, tolerating markdown code fences some models add."""
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        if text.lower().startswith("json"):
+            text = text[4:]
+    return json.loads(text)
+
+
+def _ask_groq(question: str, answer: str) -> dict:
+    client = get_client()
+    resp = client.chat.completions.create(
         model=MODEL,
         messages=[
             {"role": "system", "content": RUBRIC},
@@ -50,7 +64,34 @@ def score_answer(question: str, answer: str) -> dict:
         ],
         response_format={"type": "json_object"},
     )
-    return json.loads(resp.choices[0].message.content)
+    return _parse_json(resp.choices[0].message.content)
+
+
+def _ask_pollinations(question: str, answer: str) -> dict:
+    """Free fallback — Pollinations needs no API key."""
+    payload = json.dumps({
+        "model": "openai",
+        "messages": [
+            {"role": "system", "content": RUBRIC},
+            {"role": "user", "content": f"Question: {question}\nAnswer: {answer}"},
+        ],
+    }).encode()
+    req = urllib.request.Request(
+        POLLINATIONS_URL, data=payload, headers={"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(req, timeout=90) as r:
+        data = json.loads(r.read())
+    return _parse_json(data["choices"][0]["message"]["content"])
+
+
+def score_answer(question: str, answer: str) -> dict:
+    """Same scoring as score_answer.py — Groq if keyed, else Pollinations."""
+    if get_client() is not None:
+        try:
+            return _ask_groq(question, answer)
+        except Exception as e:
+            st.warning(f"Groq failed ({e}); falling back to Pollinations.")
+    return _ask_pollinations(question, answer)
 
 
 def init_state():

@@ -17,6 +17,9 @@ set GROQ_API_KEY=your_key_here   # Windows
 # export GROQ_API_KEY=your_key_here   # macOS/Linux
 ```
 
+No key needed? Both scripts automatically fall back to Pollinations.ai,
+a free AI API that requires no signup or API key.
+
 ## Run
 
 Terminal version:
